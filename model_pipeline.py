@@ -65,3 +65,51 @@ def predict(features, model_path="model.joblib"):
     """Prédit 0 (reste) ou 1 (quitte) pour des données déjà normalisées."""
     model = joblib.load(model_path)
     return model.predict(features)
+
+
+# Ordre EXACT des colonnes utilisées à l'entraînement (X dans prepare_data)
+FEATURES = [
+    "CreditScore",
+    "Gender",
+    "Age",
+    "Tenure",
+    "Balance",
+    "NumOfProducts",
+    "HasCrCard",
+    "IsActiveMember",
+    "EstimatedSalary",
+]
+
+
+def predict_one(model, scaler, features):
+    """Prédit pour UN client (dictionnaire de features). Renvoie 0 ou 1."""
+    data = dict(features)
+    # Même encodage que LabelEncoder à l'entraînement : Female -> 0, Male -> 1
+    data["Gender"] = 1 if data["Gender"] == "Male" else 0
+    df = pd.DataFrame([data], columns=FEATURES)
+    df_scaled = scaler.transform(df)
+    return int(model.predict(df_scaled)[0])
+
+
+# Ordre EXACT des colonnes utilisées à l'entraînement (X dans prepare_data)
+FEATURES = [
+    "CreditScore",
+    "Gender",
+    "Age",
+    "Tenure",
+    "Balance",
+    "NumOfProducts",
+    "HasCrCard",
+    "IsActiveMember",
+    "EstimatedSalary",
+]
+
+
+def predict_one(model, scaler, features):
+    """Prédit pour UN client (dictionnaire de features). Renvoie 0 ou 1."""
+    data = dict(features)
+    # Même encodage que LabelEncoder à l'entraînement : Female -> 0, Male -> 1
+    data["Gender"] = 1 if data["Gender"] == "Male" else 0
+    df = pd.DataFrame([data], columns=FEATURES)
+    df_scaled = scaler.transform(df)
+    return int(model.predict(df_scaled)[0])

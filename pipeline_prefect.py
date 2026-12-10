@@ -19,7 +19,7 @@ from model_pipeline import (
 )
 
 # On ne vérifie QUE nos fichiers (pas venv/ !)
-FICHIERS_PROJET = ["model_pipeline.py", "main.py", "pipeline_prefect.py"]
+FICHIERS_PROJET = ["model_pipeline.py", "main.py", "pipeline_prefect.py", "app.py"]
 
 
 def lancer_commande(commande, arreter_si_erreur=True):
@@ -39,6 +39,7 @@ def lancer_commande(commande, arreter_si_erreur=True):
 def recuperer_projet():
     """Récupère la dernière version du code depuis GitHub."""
     import os
+
     if os.path.isdir(".git"):
         lancer_commande(["git", "pull"], arreter_si_erreur=False)
     else:
@@ -110,6 +111,28 @@ def task_predire(x_test):
     return predictions
 
 
+# Écoute sur toutes les interfaces : nécessaire pour joindre l'API
+# depuis Windows quand elle tourne dans WSL (dev local uniquement).
+HOST_API = "0.0.0.0"  # nosec B104
+
+
+@task(name="8. Lancer l'API FastAPI")
+def lancer_api():
+    """Lance Uvicorn. Le serveur reste allumé jusqu'à Ctrl+C."""
+    commande = [
+        sys.executable,
+        "-m",
+        "uvicorn",
+        "app:app",
+        "--host",
+        HOST_API,
+        "--port",
+        "8000",
+    ]
+    print("API sur http://127.0.0.1:8000/docs")
+    subprocess.run(commande, check=True)  # nosec B603
+
+
 # ============ FLOWS ============
 
 
@@ -160,7 +183,14 @@ def all_flow():
     task_predire(x_test)
 
 
+@flow(name="api")
+def api_flow():
+    """Démarre l'API FastAPI (ne se termine pas : Ctrl+C pour arrêter)."""
+    lancer_api()
+
+
 FLOWS = {
+    "api": api_flow,
     "all": all_flow,
     "code": code_flow,
     "train": train_flow,
