@@ -2,3 +2,10 @@ venv/
 __pycache__/
 .pytest_cache/
 *.joblib
+mlflow.db
+mlruns/
+mlartifacts/
+mlflow.log
+prefect.log
+uvicorn.log
+confusion_matrix.png
